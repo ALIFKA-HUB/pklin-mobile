@@ -140,5 +140,48 @@ class SiswaService {
       return {'success': false, 'message': 'Terjadi kesalahan sistem: $e'};
     }
   }
+
+  // Clock-out: send journal text + photo
+  Future<Map<String, dynamic>> absenPulang({
+    required String teksJurnal,
+    required String fotoPath,
+  }) async {
+    try {
+      final options = await _getAuthOptions();
+
+      final formData = FormData.fromMap({
+        'teks_jurnal': teksJurnal,
+        'foto': await MultipartFile.fromFile(fotoPath, filename: 'foto_jurnal.jpg'),
+      });
+
+      final response = await _dio.post(
+        '${AppConstants.baseUrl}/siswa/absen-pulang',
+        data: formData,
+        options: Options(
+          headers: {
+            ...?options.headers,
+            'Content-Type': 'multipart/form-data',
+          },
+          validateStatus: (status) => status! < 500,
+        ),
+      );
+
+      if (response.statusCode == 200) {
+        return {'success': true, 'data': response.data};
+      } else {
+        String errorMsg = response.data['message'] ?? 'Absen pulang gagal.';
+        return {'success': false, 'message': errorMsg};
+      }
+    } on DioException catch (e) {
+      String msg = 'Koneksi ke server gagal.';
+      if (e.response != null && e.response?.data != null) {
+        msg = e.response?.data['message'] ?? msg;
+      }
+      return {'success': false, 'message': msg};
+    } catch (e) {
+      return {'success': false, 'message': 'Terjadi kesalahan sistem: $e'};
+    }
+  }
 }
+
 

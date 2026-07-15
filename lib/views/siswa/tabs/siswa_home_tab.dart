@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../utils/constants.dart';
 import '../../../viewmodels/siswa_viewmodel.dart';
 import '../clock_in_view.dart';
+import '../clock_out_view.dart';
 import 'package:intl/intl.dart';
 
 class SiswaHomeTab extends StatelessWidget {
@@ -107,11 +108,14 @@ class SiswaHomeTab extends StatelessWidget {
                           subtitle: 'Catat waktu pulang dan laporan harian',
                           icon: Icons.edit_document,
                           color: AppConstants.verifiedTeal,
-                          onTap: () {
-                            // TODO: Navigasi ke Halaman Clock Out
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Menuju halaman jurnal (Belum diimplementasi)')),
+                          onTap: () async {
+                            final result = await Navigator.push<bool>(
+                              context,
+                              MaterialPageRoute(builder: (_) => const ClockOutView()),
                             );
+                            if (result == true && context.mounted) {
+                              Provider.of<SiswaViewModel>(context, listen: false).refresh();
+                            }
                           },
                         )
                       else
