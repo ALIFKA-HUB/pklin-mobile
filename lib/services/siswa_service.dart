@@ -85,4 +85,60 @@ class SiswaService {
       return {'success': false, 'message': 'Terjadi kesalahan sistem: $e'};
     }
   }
+
+  // Clock-in: send photo + GPS coordinates
+  Future<Map<String, dynamic>> absenDatang({
+    required double latitude,
+    required double longitude,
+    required String fotoPath,
+  }) async {
+    try {
+      final options = await _getAuthOptions();
+
+      final formData = FormData.fromMap({
+        'latitude': latitude.toString(),
+        'longitude': longitude.toString(),
+        'foto': await MultipartFile.fromFile(fotoPath, filename: 'foto_absen.jpg'),
+      });
+
+      final response = await _dio.post(
+        '${AppConstants.baseUrl}/siswa/absen-datang',
+        data: formData,
+        options: Options(
+          headers: {
+            ...?options.headers,
+            'Content-Type': 'multipart/form-data',
+          },
+          validateStatus: (status) => status! < 500,
+        ),
+      );
+
+      if (response.statusCode == 200) {
+        return {
+          'success': true,
+          'data': response.data,
+        };
+      } else {
+        // Extract error message from backend validation
+        String errorMsg = response.data['message'] ?? 'Absen datang gagal.';
+        if (response.data['errors'] != null) {
+          final errors = response.data['errors'] as Map<String, dynamic>;
+          final firstError = errors.values.first;
+          if (firstError is List && firstError.isNotEmpty) {
+            errorMsg = firstError.first.toString();
+          }
+        }
+        return {'success': false, 'message': errorMsg};
+      }
+    } on DioException catch (e) {
+      String msg = 'Koneksi ke server gagal.';
+      if (e.response != null && e.response?.data != null) {
+        msg = e.response?.data['message'] ?? msg;
+      }
+      return {'success': false, 'message': msg};
+    } catch (e) {
+      return {'success': false, 'message': 'Terjadi kesalahan sistem: $e'};
+    }
+  }
 }
+

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../utils/constants.dart';
 import '../../../viewmodels/siswa_viewmodel.dart';
+import '../clock_in_view.dart';
 import 'package:intl/intl.dart';
 
 class SiswaHomeTab extends StatelessWidget {
@@ -89,11 +90,14 @@ class SiswaHomeTab extends StatelessWidget {
                           subtitle: 'Catat waktu kedatangan Anda',
                           icon: Icons.camera_alt_rounded,
                           color: AppConstants.signalAmber,
-                          onTap: () {
-                            // TODO: Navigasi ke Halaman Clock In
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Menuju halaman kamera (Belum diimplementasi)')),
+                          onTap: () async {
+                            final result = await Navigator.push<bool>(
+                              context,
+                              MaterialPageRoute(builder: (_) => const ClockInView()),
                             );
+                            if (result == true && context.mounted) {
+                              Provider.of<SiswaViewModel>(context, listen: false).refresh();
+                            }
                           },
                         )
                       else if (sudahDatang && !sudahPulang)
