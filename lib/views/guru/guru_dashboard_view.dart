@@ -2,58 +2,107 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../utils/constants.dart';
 import '../../viewmodels/auth_viewmodel.dart';
+import '../../viewmodels/guru_viewmodel.dart';
+import 'tabs/guru_home_tab.dart';
+import 'tabs/guru_profil_tab.dart';
 
-class GuruDashboardView extends StatelessWidget {
+class GuruDashboardView extends StatefulWidget {
   const GuruDashboardView({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final authVM = Provider.of<AuthViewModel>(context);
+  State<GuruDashboardView> createState() => _GuruDashboardViewState();
+}
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Dashboard Guru'),
+class _GuruDashboardViewState extends State<GuruDashboardView> {
+  int _currentIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<GuruViewModel>(context, listen: false).fetchData();
+    });
+  }
+
+  void _onTabTapped(int index) {
+    if (index == 2) {
+      _showLogoutDialog();
+      return;
+    }
+    setState(() => _currentIndex = index);
+  }
+
+  void _showLogoutDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Keluar Aplikasi'),
+        content: const Text('Apakah Anda yakin ingin logout?'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('BATAL', style: TextStyle(color: AppConstants.graphite)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: AppConstants.rejectRust),
             onPressed: () async {
-              await authVM.logout();
+              Navigator.pop(context);
+              await Provider.of<AuthViewModel>(context, listen: false).logout();
             },
+            child: const Text('LOGOUT'),
           ),
         ],
       ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(
-                Icons.supervised_user_circle_outlined,
-                size: 80,
-                color: AppConstants.inkNavy,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Selamat Datang, Guru Pembimbing!',
-                style: Theme.of(context).textTheme.titleLarge,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Ini adalah dashboard utama pemantauan jurnal & kehadiran siswa.',
-                style: Theme.of(context).textTheme.bodyMedium,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: () async {
-                  await authVM.logout();
-                },
-                child: const Text('LOGOUT'),
-              ),
-            ],
-          ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final List<Widget> tabs = [
+      const GuruHomeTab(),
+      const GuruProfilTab(),
+    ];
+
+    return Scaffold(
+      body: IndexedStack(
+        index: _currentIndex,
+        children: tabs,
+      ),
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 10,
+              offset: const Offset(0, -2),
+            ),
+          ],
+        ),
+        child: BottomNavigationBar(
+          currentIndex: _currentIndex,
+          onTap: _onTabTapped,
+          type: BottomNavigationBarType.fixed,
+          backgroundColor: Colors.white,
+          selectedItemColor: AppConstants.inkNavy,
+          unselectedItemColor: Colors.grey.shade400,
+          showSelectedLabels: true,
+          showUnselectedLabels: true,
+          selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+          unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.normal, fontSize: 12),
+          items: const [
+            BottomNavigationBarItem(
+              icon: Icon(Icons.home_rounded),
+              label: 'Beranda',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.person_rounded),
+              label: 'Profil',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.logout_rounded, color: AppConstants.rejectRust),
+              label: 'Keluar',
+            ),
+          ],
         ),
       ),
     );
