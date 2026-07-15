@@ -5,6 +5,7 @@ import '../../viewmodels/auth_viewmodel.dart';
 import '../../viewmodels/siswa_viewmodel.dart';
 import 'tabs/siswa_home_tab.dart';
 import 'tabs/siswa_profil_tab.dart';
+import 'tabs/siswa_riwayat_tab.dart';
 
 class SiswaDashboardView extends StatefulWidget {
   const SiswaDashboardView({super.key});
@@ -66,7 +67,7 @@ class _SiswaDashboardViewState extends State<SiswaDashboardView> {
     // List of tabs
     final List<Widget> tabs = [
       const SiswaHomeTab(),
-      const Center(child: Text('Riwayat - Segera Hadir')),
+      const SiswaRiwayatTab(),
       const SiswaProfilTab(),
     ];
 
