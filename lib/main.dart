@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'utils/theme.dart';
 import 'viewmodels/auth_viewmodel.dart';
 import 'viewmodels/siswa_viewmodel.dart';
+import 'viewmodels/guru_viewmodel.dart';
 import 'views/auth/login_view.dart';
 import 'views/siswa/siswa_dashboard_view.dart';
 import 'views/guru/guru_dashboard_view.dart';
@@ -21,6 +22,7 @@ class MyApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => AuthViewModel()..checkAuthStatus()),
         ChangeNotifierProvider(create: (_) => SiswaViewModel()),
+        ChangeNotifierProvider(create: (_) => GuruViewModel()),
       ],
       child: MaterialApp(
         title: 'PKLin App',
