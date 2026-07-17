@@ -51,12 +51,42 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
 
   Future<void> _initializeCamera() async {
     try {
-      _cameras = await availableCameras();
-      if (_cameras.isEmpty) {
+      final allCameras = await availableCameras();
+      if (allCameras.isEmpty) {
         setState(() {
           _errorMessage = 'Tidak ada kamera yang tersedia di perangkat ini.';
         });
         return;
+      }
+
+      // Filter to only include the main back camera (ID "0") and main front camera (ID "1")
+      // to avoid using auxiliary lenses (like ultrawide, telephoto, macro).
+      CameraDescription? mainBack;
+      CameraDescription? mainFront;
+
+      for (var cam in allCameras) {
+        if (cam.lensDirection == CameraLensDirection.back) {
+          if (cam.name == '0') {
+            mainBack = cam;
+          } else if (mainBack == null) {
+            mainBack = cam; // fallback if name '0' is not found
+          }
+        } else if (cam.lensDirection == CameraLensDirection.front) {
+          if (cam.name == '1') {
+            mainFront = cam;
+          } else if (mainFront == null) {
+            mainFront = cam; // fallback if name '1' is not found
+          }
+        }
+      }
+
+      _cameras = [];
+      if (mainBack != null) _cameras.add(mainBack);
+      if (mainFront != null) _cameras.add(mainFront);
+
+      if (_cameras.isEmpty) {
+        // Fallback to all cameras if filtering somehow resulted in an empty list
+        _cameras = allCameras;
       }
 
       // Default to front camera (selfie) for attendance if available
