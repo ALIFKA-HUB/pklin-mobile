@@ -1,9 +1,9 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../services/location_service.dart';
 import '../../services/siswa_service.dart';
 import '../../utils/constants.dart';
-import 'camera_view.dart';
 
 /// Clock-In wizard screen: GPS → Camera → Confirm → Submit.
 class ClockInView extends StatefulWidget {
@@ -14,36 +14,52 @@ class ClockInView extends StatefulWidget {
 }
 
 class _ClockInViewState extends State<ClockInView> {
-  final LocationService _locationService = LocationService();
   final SiswaService _siswaService = SiswaService();
+  final double _targetLat = -6.224328;
+  final double _targetLng = 106.842602;
+  final double _validRadius = 100.0;
 
-  // State
-  bool _isLoadingGPS = true;
-  bool _isSubmitting = false;
-  String? _gpsError;
   double? _latitude;
   double? _longitude;
+  double? _distance;
+  bool _isLoadingGPS = false;
+  String? _gpsError;
+
   String? _fotoPath;
+  bool _isSubmitting = false;
   String? _submitError;
   bool _submitSuccess = false;
+
+  bool get _isWithinRadius => _distance != null && _distance! <= _validRadius;
 
   @override
   void initState() {
     super.initState();
-    _fetchGPS();
+    _checkLocation();
   }
 
-  Future<void> _fetchGPS() async {
+  Future<void> _checkLocation() async {
     setState(() {
       _isLoadingGPS = true;
       _gpsError = null;
+      _latitude = null;
+      _longitude = null;
+      _distance = null;
     });
 
     try {
-      final position = await _locationService.getCurrentPosition();
+      final position = await LocationService.getCurrentLocation();
+      final dist = LocationService.calculateDistance(
+        position.latitude,
+        position.longitude,
+        _targetLat,
+        _targetLng,
+      );
+
       setState(() {
         _latitude = position.latitude;
         _longitude = position.longitude;
+        _distance = dist;
         _isLoadingGPS = false;
       });
     } on LocationException catch (e) {
@@ -60,16 +76,28 @@ class _ClockInViewState extends State<ClockInView> {
   }
 
   Future<void> _openCamera() async {
-    final result = await Navigator.push<String>(
-      context,
-      MaterialPageRoute(builder: (_) => const CameraView()),
-    );
+    try {
+      final ImagePicker picker = ImagePicker();
+      final XFile? image = await picker.pickImage(
+        source: ImageSource.camera,
+        preferredCameraDevice: CameraDevice.front,
+        maxWidth: 1080,
+        maxHeight: 1080,
+        imageQuality: 85,
+      );
 
-    if (result != null && mounted) {
-      setState(() {
-        _fotoPath = result;
-        _submitError = null;
-      });
+      if (image != null && mounted) {
+        setState(() {
+          _fotoPath = image.path;
+          _submitError = null;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Gagal membuka kamera bawaan: $e')),
+        );
+      }
     }
   }
 

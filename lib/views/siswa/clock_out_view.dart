@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../services/siswa_service.dart';
 import '../../utils/constants.dart';
-import 'camera_view.dart';
+import 'package:image_picker/image_picker.dart';
 
 /// Clock-Out wizard screen: Write journal + Take photo → Submit.
 class ClockOutView extends StatefulWidget {
@@ -33,16 +33,28 @@ class _ClockOutViewState extends State<ClockOutView> {
   }
 
   Future<void> _openCamera() async {
-    final result = await Navigator.push<String>(
-      context,
-      MaterialPageRoute(builder: (_) => const CameraView()),
-    );
+    try {
+      final ImagePicker picker = ImagePicker();
+      final XFile? image = await picker.pickImage(
+        source: ImageSource.camera,
+        preferredCameraDevice: CameraDevice.back, // Prefer back camera for clock-out activity photo
+        maxWidth: 1080,
+        maxHeight: 1080,
+        imageQuality: 85,
+      );
 
-    if (result != null && mounted) {
-      setState(() {
-        _fotoPath = result;
-        _submitError = null;
-      });
+      if (image != null && mounted) {
+        setState(() {
+          _fotoPath = image.path;
+          _submitError = null;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Gagal membuka kamera bawaan: $e')),
+        );
+      }
     }
   }
 
