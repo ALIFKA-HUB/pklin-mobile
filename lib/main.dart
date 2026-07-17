@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'utils/theme.dart';
 import 'viewmodels/auth_viewmodel.dart';
@@ -8,8 +9,9 @@ import 'views/auth/login_view.dart';
 import 'views/siswa/siswa_dashboard_view.dart';
 import 'views/guru/guru_dashboard_view.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await initializeDateFormatting('id_ID', null);
   runApp(const MyApp());
 }
 
