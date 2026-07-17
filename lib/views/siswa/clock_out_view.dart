@@ -37,7 +37,7 @@ class _ClockOutViewState extends State<ClockOutView> {
       final ImagePicker picker = ImagePicker();
       final XFile? image = await picker.pickImage(
         source: ImageSource.camera,
-        preferredCameraDevice: CameraDevice.back, // Prefer back camera for clock-out activity photo
+        preferredCameraDevice: CameraDevice.rear, // Prefer rear camera for clock-out activity photo
         maxWidth: 1080,
         maxHeight: 1080,
         imageQuality: 85,

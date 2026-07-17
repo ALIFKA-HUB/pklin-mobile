@@ -15,6 +15,7 @@ class ClockInView extends StatefulWidget {
 
 class _ClockInViewState extends State<ClockInView> {
   final SiswaService _siswaService = SiswaService();
+  final LocationService _locationService = LocationService();
   final double _targetLat = -6.224328;
   final double _targetLng = 106.842602;
   final double _validRadius = 100.0;
@@ -35,10 +36,10 @@ class _ClockInViewState extends State<ClockInView> {
   @override
   void initState() {
     super.initState();
-    _checkLocation();
+    _fetchGPS();
   }
 
-  Future<void> _checkLocation() async {
+  Future<void> _fetchGPS() async {
     setState(() {
       _isLoadingGPS = true;
       _gpsError = null;
@@ -48,8 +49,8 @@ class _ClockInViewState extends State<ClockInView> {
     });
 
     try {
-      final position = await LocationService.getCurrentLocation();
-      final dist = LocationService.calculateDistance(
+      final position = await _locationService.getCurrentPosition();
+      final dist = _locationService.calculateDistance(
         position.latitude,
         position.longitude,
         _targetLat,
