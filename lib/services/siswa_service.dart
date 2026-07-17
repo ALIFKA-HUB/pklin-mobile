@@ -151,7 +151,7 @@ class SiswaService {
 
       final formData = FormData.fromMap({
         'teks_jurnal': teksJurnal,
-        'foto': await MultipartFile.fromFile(fotoPath, filename: 'foto_jurnal.jpg'),
+        'foto_jurnal': await MultipartFile.fromFile(fotoPath, filename: 'foto_jurnal.jpg'),
       });
 
       final response = await _dio.post(
