@@ -30,7 +30,11 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _controller?.dispose();
+    // We should safely dispose the controller asynchronously
+    final controller = _controller;
+    if (controller != null) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
@@ -55,6 +59,14 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
         return;
       }
 
+      // Default to front camera (selfie) for attendance if available
+      int frontCameraIndex = _cameras.indexWhere(
+        (cam) => cam.lensDirection == CameraLensDirection.front
+      );
+      if (frontCameraIndex != -1 && _selectedCameraIndex == 0) {
+        _selectedCameraIndex = frontCameraIndex;
+      }
+
       await _setupController(_cameras[_selectedCameraIndex]);
     } catch (e) {
       setState(() {
@@ -64,7 +76,12 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
   }
 
   Future<void> _setupController(CameraDescription camera) async {
-    _controller?.dispose();
+    if (_controller != null) {
+      // Must await the old controller to finish disposing before opening a new session,
+      // otherwise Android camera hardware will lock up and freeze (loading forever).
+      await _controller!.dispose();
+      _controller = null;
+    }
 
     _controller = CameraController(
       camera,
@@ -81,9 +98,11 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
         });
       }
     } catch (e) {
-      setState(() {
-        _errorMessage = 'Izin kamera ditolak atau kamera tidak dapat diakses.';
-      });
+      if (mounted) {
+        setState(() {
+          _errorMessage = 'Izin kamera ditolak atau kamera tidak dapat diakses.';
+        });
+      }
     }
   }
 
@@ -173,13 +192,21 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
   }
 
   Widget _buildCameraPreview() {
+    final size = MediaQuery.of(context).size;
+    var scale = size.aspectRatio * _controller!.value.aspectRatio;
+    if (scale < 1) scale = 1 / scale;
+
     return Stack(
       children: [
-        // Camera Preview (full screen)
+        // Camera Preview (full screen cropped correctly without stretching/peyang)
         Positioned.fill(
-          child: AspectRatio(
-            aspectRatio: _controller!.value.aspectRatio,
-            child: CameraPreview(_controller!),
+          child: ClipRect(
+            child: Transform.scale(
+              scale: scale,
+              child: Center(
+                child: CameraPreview(_controller!),
+              ),
+            ),
           ),
         ),
 
