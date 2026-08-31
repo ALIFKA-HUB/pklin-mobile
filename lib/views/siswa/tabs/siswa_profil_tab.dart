@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../utils/constants.dart';
+import '../../../utils/pdf_generator.dart';
 import '../../../viewmodels/siswa_viewmodel.dart';
 
 class SiswaProfilTab extends StatelessWidget {
@@ -204,6 +205,62 @@ class SiswaProfilTab extends StatelessWidget {
                             ),
                     ),
                   ),
+
+                  const SizedBox(height: 32),
+
+                  // --- Card Cetak Laporan PDF ---
+                  _buildSectionTitle('Laporan & Berkas PKL'),
+                  const SizedBox(height: 12),
+                  Card(
+                    elevation: 1,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    child: Padding(
+                      padding: const EdgeInsets.all(20.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Row(
+                            children: [
+                              Icon(Icons.picture_as_pdf_rounded, color: AppConstants.rejectRust, size: 24),
+                              SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  'Cetak Buku Jurnal PKL (PDF)',
+                                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppConstants.inkNavy),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Unduh dan cetak seluruh rekapitulasi kehadiran dan jurnal kegiatan harian magang dalam format dokumen resmi sekolah.',
+                            style: TextStyle(fontSize: 12, color: Colors.grey.shade600, height: 1.4),
+                          ),
+                          const SizedBox(height: 16),
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton.icon(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppConstants.inkNavy,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              ),
+                              icon: const Icon(Icons.print_rounded, size: 18),
+                              label: const Text('GENERATE & CETAK PDF', style: TextStyle(fontWeight: FontWeight.bold)),
+                              onPressed: () async {
+                                await PdfGenerator.generateLaporanPdf(
+                                  profilData: profil,
+                                  riwayatData: vm.riwayatData,
+                                );
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
                 ],
               ),
             ),

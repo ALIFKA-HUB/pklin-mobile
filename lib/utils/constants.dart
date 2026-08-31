@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 class AppConstants {
   // Base API URL
   // Use http://10.0.2.2:8000/api for Android Emulator pointing to localhost
-  static const String baseUrl = 'http://192.168.0.177:8000/api';
+  static const String baseUrl = 'http://localhost:8000/api';
 
   // Aesthetic Color System (Ink Navy & Slate Pastel Theme)
   static const Color inkNavy = Color(0xFF0F172A);      // Slate 900 (Primary/Header)

@@ -34,6 +34,13 @@ class LocationService {
       ),
     );
 
+    // Anti-Fraud: Detect Mock / Fake GPS location
+    if (position.isMocked) {
+      throw LocationException(
+        'Terdeteksi penggunaan lokasi tiruan (Fake GPS/Mock Location). Harap matikan aplikasi pemalsu lokasi untuk melakukan presensi.',
+      );
+    }
+
     return position;
   }
 

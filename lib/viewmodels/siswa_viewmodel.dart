@@ -12,6 +12,8 @@ class SiswaViewModel extends ChangeNotifier {
 
   Map<String, dynamic>? _absenHariIni;
   int _totalHadir = 0;
+  int _totalIzin = 0;
+  int _totalSakit = 0;
   int _totalDisetujui = 0;
   int _totalPending = 0;
 
@@ -23,6 +25,8 @@ class SiswaViewModel extends ChangeNotifier {
   Map<String, dynamic>? get absenHariIni => _absenHariIni;
   
   int get totalHadir => _totalHadir;
+  int get totalIzin => _totalIzin;
+  int get totalSakit => _totalSakit;
   int get totalDisetujui => _totalDisetujui;
   int get totalPending => _totalPending;
 
@@ -62,7 +66,9 @@ class SiswaViewModel extends ChangeNotifier {
   }
 
   void _calculateAggregates() {
-    _totalHadir = _riwayatData.length;
+    _totalHadir = 0;
+    _totalIzin = 0;
+    _totalSakit = 0;
     _totalDisetujui = 0;
     _totalPending = 0;
 
@@ -73,6 +79,15 @@ class SiswaViewModel extends ChangeNotifier {
     _absenHariIni = null;
 
     for (var item in _riwayatData) {
+      final statusKehadiran = item['status_kehadiran'] ?? 'hadir';
+      if (statusKehadiran == 'izin') {
+        _totalIzin++;
+      } else if (statusKehadiran == 'sakit') {
+        _totalSakit++;
+      } else {
+        _totalHadir++;
+      }
+
       // Calculate Status
       if (item['status_validasi'] == 'approved') {
         _totalDisetujui++;

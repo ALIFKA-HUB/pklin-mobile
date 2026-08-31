@@ -92,6 +92,10 @@ class _JurnalSiswaViewState extends State<JurnalSiswaView> {
     final teksJurnal = item['teks_jurnal'] as String?;
     final status = item['status_validasi'] as String? ?? 'pending';
 
+    final statusKehadiran = item['status_kehadiran'] as String? ?? 'hadir';
+    final keteranganIzin = item['keterangan_izin'] as String?;
+    final isIzinSakit = statusKehadiran == 'izin' || statusKehadiran == 'sakit';
+
     String tanggalLabel = tanggal;
     final dateObj = DateTime.tryParse(tanggal);
     if (dateObj != null) {
@@ -131,36 +135,89 @@ class _JurnalSiswaViewState extends State<JurnalSiswaView> {
                         fontWeight: FontWeight.bold,
                         fontSize: 13,
                         color: AppConstants.inkNavy,
-                        fontFamily: 'monospace',
                       ),
                     ),
                   ),
-                  _buildStatusBadge(status),
-                ],
-              ),
-              const Divider(height: 16),
-              Row(
-                children: [
-                  const Icon(Icons.login_rounded, size: 15, color: AppConstants.verifiedTeal),
-                  const SizedBox(width: 6),
-                  Text(jamDatang, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                  const SizedBox(width: 16),
-                  const Icon(Icons.logout_rounded, size: 15, color: AppConstants.signalAmber),
-                  const SizedBox(width: 6),
-                  Text(
-                    jamPulang,
-                    style: const TextStyle(fontSize: 13, color: AppConstants.graphite),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (isIzinSakit) ...[
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          margin: const EdgeInsets.only(right: 6),
+                          decoration: BoxDecoration(
+                            color: statusKehadiran == 'sakit'
+                                ? AppConstants.rejectRust.withValues(alpha: 0.1)
+                                : AppConstants.signalAmber.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(4),
+                            border: Border.all(
+                              color: statusKehadiran == 'sakit'
+                                  ? AppConstants.rejectRust.withValues(alpha: 0.4)
+                                  : AppConstants.signalAmber.withValues(alpha: 0.4),
+                            ),
+                          ),
+                          child: Text(
+                            statusKehadiran.toUpperCase(),
+                            style: TextStyle(
+                              fontSize: 9,
+                              fontWeight: FontWeight.bold,
+                              color: statusKehadiran == 'sakit'
+                                  ? AppConstants.rejectRust
+                                  : AppConstants.signalAmber,
+                            ),
+                          ),
+                        ),
+                      ],
+                      _buildStatusBadge(status),
+                    ],
                   ),
                 ],
               ),
-              if (teksJurnal != null && teksJurnal.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Text(
-                  teksJurnal,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600, height: 1.5),
+              const Divider(height: 16),
+              if (isIzinSakit) ...[
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      statusKehadiran == 'sakit' ? Icons.local_hospital_rounded : Icons.event_note_rounded,
+                      size: 18,
+                      color: statusKehadiran == 'sakit' ? AppConstants.rejectRust : AppConstants.signalAmber,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        keteranganIzin != null && keteranganIzin.isNotEmpty
+                            ? keteranganIzin
+                            : 'Pengajuan $statusKehadiran',
+                        style: const TextStyle(fontSize: 13, color: AppConstants.graphite),
+                      ),
+                    ),
+                  ],
                 ),
+              ] else ...[
+                Row(
+                  children: [
+                    const Icon(Icons.login_rounded, size: 15, color: AppConstants.verifiedTeal),
+                    const SizedBox(width: 6),
+                    Text(jamDatang, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                    const SizedBox(width: 16),
+                    const Icon(Icons.logout_rounded, size: 15, color: AppConstants.signalAmber),
+                    const SizedBox(width: 6),
+                    Text(
+                      jamPulang,
+                      style: const TextStyle(fontSize: 13, color: AppConstants.graphite),
+                    ),
+                  ],
+                ),
+                if (teksJurnal != null && teksJurnal.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    teksJurnal,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600, height: 1.5),
+                  ),
+                ],
               ],
               if (status == 'pending') ...[
                 const SizedBox(height: 10),
