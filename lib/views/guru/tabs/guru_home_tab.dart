@@ -87,7 +87,7 @@ class GuruHomeTab extends StatelessWidget {
                           Expanded(
                             child: _buildStatCard(
                               'Menunggu Validasi',
-                              totalPending.toString(),
+                              guruVM.totalPending.toString(),
                               Icons.pending_actions_rounded,
                               AppConstants.signalAmber,
                             ),
@@ -169,18 +169,25 @@ class GuruHomeTab extends StatelessWidget {
 
   Widget _buildSiswaCard(BuildContext context, Map<String, dynamic> siswa) {
     final industri = siswa['industri'];
+    final pendingCount = (siswa['pending_count'] as num? ?? 0).toInt();
+
     return Card(
       elevation: 1,
       margin: const EdgeInsets.only(bottom: 12),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => JurnalSiswaView(siswaData: siswa),
-          ),
-        ),
+        onTap: () async {
+          await Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => JurnalSiswaView(siswaData: siswa),
+            ),
+          );
+          if (context.mounted) {
+            Provider.of<GuruViewModel>(context, listen: false).refresh();
+          }
+        },
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Row(
@@ -234,6 +241,23 @@ class GuruHomeTab extends StatelessWidget {
                   ],
                 ),
               ),
+              if (pendingCount > 0)
+                Container(
+                  margin: const EdgeInsets.only(right: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppConstants.signalAmber.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    '$pendingCount Menunggu',
+                    style: const TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      color: AppConstants.signalAmber,
+                    ),
+                  ),
+                ),
               const Icon(Icons.chevron_right_rounded, color: AppConstants.graphite),
             ],
           ),
