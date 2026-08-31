@@ -23,9 +23,6 @@ class GuruHomeTab extends StatelessWidget {
         final firstName = namaGuru.split(' ')[0];
         final greeting = _getGreeting();
 
-        // Count pending across all students
-        int totalPending = 0;
-
         if (guruVM.isLoading && guruVM.siswaBimbingan.isEmpty) {
           return const Center(child: CircularProgressIndicator(color: AppConstants.inkNavy));
         }
@@ -169,25 +166,18 @@ class GuruHomeTab extends StatelessWidget {
 
   Widget _buildSiswaCard(BuildContext context, Map<String, dynamic> siswa) {
     final industri = siswa['industri'];
-    final pendingCount = (siswa['pending_count'] as num? ?? 0).toInt();
-
     return Card(
       elevation: 1,
       margin: const EdgeInsets.only(bottom: 12),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: () async {
-          await Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => JurnalSiswaView(siswaData: siswa),
-            ),
-          );
-          if (context.mounted) {
-            Provider.of<GuruViewModel>(context, listen: false).refresh();
-          }
-        },
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => JurnalSiswaView(siswaData: siswa),
+          ),
+        ),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Row(
@@ -241,18 +231,18 @@ class GuruHomeTab extends StatelessWidget {
                   ],
                 ),
               ),
-              if (pendingCount > 0)
+              if ((siswa['pending_count'] ?? 0) > 0)
                 Container(
                   margin: const EdgeInsets.only(right: 8),
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
                     color: AppConstants.signalAmber.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    '$pendingCount Menunggu',
+                    '${siswa['pending_count']} Menunggu',
                     style: const TextStyle(
-                      fontSize: 10,
+                      fontSize: 11,
                       fontWeight: FontWeight.bold,
                       color: AppConstants.signalAmber,
                     ),

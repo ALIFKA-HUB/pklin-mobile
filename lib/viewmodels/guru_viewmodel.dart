@@ -8,12 +8,14 @@ class GuruViewModel extends ChangeNotifier {
   String? _errorMessage;
 
   List<dynamic> _siswaBimbingan = [];
-  int _totalPending = 0;
 
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   List<dynamic> get siswaBimbingan => _siswaBimbingan;
-  int get totalPending => _totalPending;
+  int get totalPending => _siswaBimbingan.fold<int>(
+        0,
+        (sum, s) => sum + ((s['pending_count'] ?? 0) as int),
+      );
 
   Future<void> fetchData() async {
     _isLoading = true;
@@ -24,10 +26,6 @@ class GuruViewModel extends ChangeNotifier {
       final result = await _guruService.getSiswaBimbingan();
       if (result['success'] == true) {
         _siswaBimbingan = result['data'] as List<dynamic>;
-        _totalPending = _siswaBimbingan.fold<int>(
-          0,
-          (sum, s) => sum + ((s['pending_count'] as num?)?.toInt() ?? 0),
-        );
       } else {
         _errorMessage = result['message'];
       }
